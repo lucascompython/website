@@ -2,22 +2,22 @@
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
-import { getLangFromUrl } from "../i18n/utils";
+import { SITE_TITLE } from "../consts";
+import { base, getLangFromUrl } from "../i18n/utils";
+import { ui } from "../i18n/ui";
 
 const lang = getLangFromUrl(Astro.url);
+const { playground = false } = Astro.props;
+const title = playground ? ui[lang].playground + " | " + SITE_TITLE : SITE_TITLE;
 ---
-
 <!doctype html>
-<html lang={lang}>
+<html lang={lang === "pt" ? "pt-PT" : lang}>
     <head>
-        <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+        <BaseHead image={base + (lang === "en" ? "/homepage.png" : "/homepage-" + lang + ".png")} title={title} description={playground ? ui[lang].launch : ui[lang].bio} />
     </head>
-    <body>
-        <Header />
-        <main>
-            <slot />
-        </main>
+    <body class:list={{ playground }}>
+        <Header playground={playground} />
+        <main><slot /></main>
         <Footer />
     </body>
 </html>

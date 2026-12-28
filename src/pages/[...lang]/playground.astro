@@ -1,0 +1,339 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { getLangFromUrl, base } from "../../i18n/utils";
+import { ui } from "../../i18n/ui";
+import { demos, projectTitle } from "../../projects";
+import { github } from "../../consts";
+
+export { getStaticPaths } from "../../i18n/utils";
+
+const lang = getLangFromUrl(Astro.url);
+const t = ui[lang];
+---
+<BaseLayout playground>
+    <div class="launchers" role="group" aria-label={t.launch}>
+        {demos.map(d => (
+            <a href={"#" + d.id} data-id={d.id}>
+                <img src={base + "/projects/" + d.id + ".webp"} alt="" width="44" height="32" />
+                {projectTitle(d.title, lang)}
+            </a>
+        ))}
+        <button class="tile" hidden>{t.tile}</button>
+    </div>
+    <div class="desktop">
+        {demos.map(d => (
+            <section hidden data-window={d.id} aria-label={projectTitle(d.title, lang)}>
+                <div class="bar">
+                    <strong>{projectTitle(d.title, lang)}</strong>
+                    <a href={github + "/" + d.repo} aria-label={t.source} title={t.source}><Icon name="github" /></a>
+                    <a href={d.url} target="_blank" rel="noopener" aria-label={t.open} title={t.open}><Icon name="arrow" /></a>
+                    <button class="size" aria-label={t.maximize} title={t.maximize} data-max={t.maximize} data-restore={t.restore}>
+                        <Icon name="maximize" /><Icon name="restore" />
+                    </button>
+                    <button class="close" aria-label={t.close} title={t.close}><Icon name="close" /></button>
+                </div>
+                <button class="resize" title={t.resize} aria-label={t.resize}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M2 14L14 2M7 14L14 7M12 14L14 12" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                </button>
+                <template>
+                    {d.kind === "video"
+                        ? <video src={d.url} controls playsinline preload="metadata" poster={base + "/projects/" + d.id + ".webp"} aria-label={projectTitle(d.title, lang)} />
+                        : <iframe title={projectTitle(d.title, lang)} src={d.url} allow="fullscreen" />}
+                </template>
+            </section>
+        ))}
+    </div>
+</BaseLayout>
+
+<script>
+    const desktop = document.querySelector<HTMLElement>(".desktop")!;
+    const windows = Array.from(desktop.querySelectorAll("section"));
+    const launchers = document.querySelectorAll<HTMLAnchorElement>(".launchers a");
+    const small = matchMedia("(max-width: 760px)");
+    const tile = document.querySelector<HTMLButtonElement>(".tile")!;
+    const visibleWindows = () => windows.filter(w => !w.hidden);
+
+    tile.addEventListener("click", () => {
+        const open = visibleWindows();
+        const columns = Math.min(2, open.length);
+        const rows = Math.ceil(open.length / columns);
+        open.forEach((win, i) => {
+            maximize(win, false);
+            Object.assign(win.style, {
+                left: (i % columns) * 100 / columns + "%",
+                top: Math.floor(i / columns) * 100 / rows + "%",
+                width: 100 / columns + "%",
+                height: 100 / rows + "%",
+            });
+        });
+    });
+
+    function resize(win: HTMLElement, width: number, height: number) {
+        const maxWidth = desktop.clientWidth - win.offsetLeft;
+        const maxHeight = desktop.clientHeight - win.offsetTop;
+        win.style.width = Math.min(maxWidth, Math.max(340, width)) / desktop.clientWidth * 100 + "%";
+        win.style.height = Math.min(maxHeight, Math.max(200, height)) / desktop.clientHeight * 100 + "%";
+    }
+
+    let active: HTMLElement | undefined;
+    let layer = 0;
+
+    function focusWindow(win?: HTMLElement) {
+        active = win;
+        tile.hidden = visibleWindows().length < 2;
+        if (win) win.style.zIndex = String(++layer);
+        for (const w of windows) w.classList.toggle("active", w === win);
+        for (const a of launchers) {
+            a.classList.toggle("running", windows.some(w => !w.hidden && w.dataset.window === a.dataset.id));
+            if (a.dataset.id === win?.dataset.window) a.setAttribute("aria-current", "true");
+            else a.removeAttribute("aria-current");
+        }
+        history.replaceState(null, "", win ? "#" + win.dataset.window : location.pathname);
+    }
+
+    function maximize(win: HTMLElement, value: boolean) {
+        win.classList.toggle("full", value);
+        const button = win.querySelector<HTMLButtonElement>(".size")!;
+        button.title = (value ? button.dataset.restore : button.dataset.max)!;
+        button.setAttribute("aria-label", button.title);
+    }
+
+    function hide(win: HTMLElement) {
+        win.hidden = true;
+        win.querySelector("iframe, video")?.remove();
+        maximize(win, false);
+        win.removeAttribute("style");
+    }
+
+    function openWindow(id: string) {
+        const win = windows.find(w => w.dataset.window === id) ?? windows[0];
+        if (small.matches) {
+            for (const w of windows) if (w !== win && !w.hidden) hide(w);
+        }
+        if (win.hidden) {
+            const offset = visibleWindows().length % 4;
+            win.style.left = 2 + offset * 1.8 + "%";
+            win.style.top = 2 + offset * 1.8 + "%";
+            win.hidden = false;
+            win.append(win.querySelector("template")!.content.cloneNode(true));
+        }
+        focusWindow(win);
+    }
+
+    for (const a of launchers) {
+        a.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            openWindow(a.dataset.id!);
+        });
+    }
+
+    for (const win of windows) {
+        const bar = win.querySelector<HTMLElement>(".bar")!;
+        win.addEventListener("pointerdown", () => focusWindow(win));
+        win.querySelector(".close")!.addEventListener("click", () => {
+            hide(win);
+            const next = visibleWindows().sort((a,b) => +b.style.zIndex - +a.style.zIndex)[0];
+            focusWindow(next);
+            document.querySelector<HTMLElement>('[data-id="' + win.dataset.window + '"]')?.focus();
+        });
+        win.querySelector(".size")!.addEventListener("click", () => {
+            focusWindow(win);
+            maximize(win, !win.classList.contains("full"));
+        });
+        const grip = win.querySelector<HTMLButtonElement>(".resize")!;
+        grip.addEventListener("pointerdown", event => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            const startWidth = win.offsetWidth;
+            const startHeight = win.offsetHeight;
+            event.preventDefault();
+            desktop.classList.add("dragging");
+            grip.setPointerCapture(event.pointerId);
+            grip.onpointermove = move => {
+                resize(win, startWidth + move.clientX - event.clientX, startHeight + move.clientY - event.clientY);
+            };
+            grip.onlostpointercapture = () => {
+                desktop.classList.remove("dragging");
+                grip.onpointermove = null;
+            };
+        });
+        grip.addEventListener("keydown", event => {
+            if (!event.key.startsWith("Arrow")) return;
+            event.preventDefault();
+            focusWindow(win);
+            const dx = event.key === "ArrowRight" ? 24 : event.key === "ArrowLeft" ? -24 : 0;
+            const dy = event.key === "ArrowDown" ? 24 : event.key === "ArrowUp" ? -24 : 0;
+            resize(win, win.offsetWidth + dx, win.offsetHeight + dy);
+        });
+        bar.addEventListener("pointerdown", event => {
+            if (small.matches || win.classList.contains("full") || event.button !== 0 ||
+                (event.target as Element).closest("a, button")) return;
+            const x = event.clientX - win.offsetLeft;
+            const y = event.clientY - win.offsetTop;
+            desktop.classList.add("dragging");
+            bar.setPointerCapture(event.pointerId);
+            bar.onpointermove = move => {
+                win.style.left = Math.max(0, Math.min(move.clientX - x, desktop.clientWidth - win.offsetWidth)) + "px";
+                win.style.top = Math.max(0, Math.min(move.clientY - y, desktop.clientHeight - win.offsetHeight)) + "px";
+            };
+            bar.onlostpointercapture = () => {
+                desktop.classList.remove("dragging");
+                bar.onpointermove = null;
+            };
+        });
+    }
+
+    new ResizeObserver(() => {
+        for (const win of windows) {
+            if (win.hidden || win.classList.contains("full") || small.matches) continue;
+            if (win.offsetLeft + win.offsetWidth > desktop.clientWidth)
+                win.style.left = desktop.clientWidth - win.offsetWidth + "px";
+            if (win.offsetTop + win.offsetHeight > desktop.clientHeight)
+                win.style.top = desktop.clientHeight - win.offsetHeight + "px";
+        }
+    }).observe(desktop);
+    small.addEventListener("change", () => { if (active) openWindow(active.dataset.window!); });
+    window.addEventListener("hashchange", () => {
+        if (location.hash && location.hash !== "#top") openWindow(location.hash.slice(1));
+    });
+    openWindow(location.hash.slice(1));
+</script>
+
+
+<style>
+    :global(body.playground) {
+        width: 100%;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    :global(.playground header), :global(.playground footer) {
+        padding: .8rem 2vw;
+        margin: 0;
+    }
+    :global(.playground main) {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        min-width: 0;
+        background: radial-gradient(var(--line) 1px, transparent 1px) center / 14px 14px var(--paper);
+    }
+    .desktop {
+        grid-row: 1;
+        position: relative;
+        overflow: hidden;
+    }
+    .launchers {
+        display: flex;
+        justify-content: safe center;
+        gap: .45rem;
+        padding: .45rem .6rem;
+        overflow-x: auto;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+    }
+    .launchers a {
+        flex: none;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: .3rem .6rem;
+        font-size: .82rem;
+        font-weight: bold;
+        gap: .6rem;
+    }
+    .tile {
+        flex: none;
+        font-weight: bold;
+        font-size: .82rem;
+        border-left: 1px solid var(--line);
+        padding: 0 .6rem;
+    }
+    .tile[hidden], .full .resize { display: none }
+    .resize {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        cursor: nwse-resize;
+        touch-action: none;
+        padding: 3px;
+        background: var(--paper);
+        border-top-left-radius: 6px;
+    }
+    .dragging iframe, .dragging video, .resize svg { pointer-events: none }
+    .resize:focus-visible { outline-offset: -2px }
+    .launchers img { border-radius: 2px; object-fit: cover; width: 2.15rem; height: 1.5rem }
+    .launchers .running { border-color: var(--ink) }
+    .launchers [aria-current] { background: var(--highlight) }
+    section {
+        position: absolute;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        box-shadow: 4px 4px var(--ink);
+        min-width: min(340px, 100%);
+        min-height: min(180px, 100%);
+        width: 92%;
+        height: 92%;
+        overflow: hidden;
+    }
+    section:not([hidden]) { display: flex; flex-direction: column }
+    .bar {
+        display: flex;
+        align-items: center;
+        padding: .3rem .6rem;
+        border-bottom: 2px solid var(--ink);
+        font-size: .88rem;
+        user-select: none;
+        touch-action: none;
+        cursor: grab;
+    }
+    .bar:active { cursor: grabbing }
+    .active .bar { background: var(--highlight) }
+    .bar strong { margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+    .bar a, .bar button { padding: .4rem }
+    .full {
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        box-shadow: none;
+    }
+    .full .bar { cursor: auto }
+    .size :global(svg:last-child), .full .size :global(svg:first-child) { display:none }
+    .full .size :global(svg:last-child) { display:block }
+    iframe, video { border: 0; width: 100%; flex: 1; min-height: 0; background: #101010 }
+
+    @media(max-width: 1100px) {
+        .launchers img { display: none }
+        .launchers { gap: .15rem }
+        .tile { font-size: .75rem }
+        .launchers a { padding: .25rem; font-size: .75rem; gap: .3rem }
+    }
+    @media(max-width: 760px) {
+        :global(.playground header), :global(.playground footer) {
+            padding: .45rem 4vw;
+            gap: .5rem;
+        }
+        :global(.playground footer) { font-size: .72rem; justify-content: space-between }
+        :global(.playground footer a:first-child) { width: auto }
+        section { inset: 0 !important; width: 100% !important; height: 100% !important; box-shadow: none; border-width: 1px 0 0; border-radius: 0 }
+        .size, .resize, .tile { display: none }
+        .bar { cursor: auto; font-size: .78rem; padding: .15rem .5rem }
+        .launchers { gap: .2rem; padding: .25rem; }
+        .launchers a {
+            flex: 1 0 4.3rem;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            font-size: .68rem;
+            line-height: 1.25;
+        }
+        .launchers img { display: none }
+    }
+    @media(max-height: 500px) {
+        :global(.playground header), :global(.playground footer) { padding-block: .2rem }
+        .launchers { padding-block: .12rem }
+        .launchers img { display: none }
+    }
+</style>

@@ -1,85 +1,38 @@
-export const languages = {
-  en: "English",
-  pt: "Português",
-};
-
-export const defaultLang = "en";
-
 export const ui = {
-  en: {
-    hi: "Hi, I'm",
-    welcome: "Welcome to my personal website!",
-    about:
-      "I'm a software developer and computer science student based in Portugal",
-    resume: "Resume",
-    "resume-path": "/CV Lucas de Linhares en.pdf",
-    "about-me": "About Me",
-    "about-me.passion":
-      "I'm passionate about building elegant solutions to complex problems",
-    interests: "My interests include:",
-    "interests.web_dev": "Web/App development with modern frameworks",
-    "interests.graphics": "Graphics Programming",
-    "interests.backend": "Backend systems and API design",
-    "interests.oss": "Open Source Contributions",
-    "interests.lowlevel": "Low-level programming and systems design",
-    "journey.journey":
-      "I started programming when I was 14 and have been hooked ever since",
-    "journey.focus":
-      "Currently, I'm completing my degree in Computer Science at the Polytechnic Institute of Viana do Castelo",
-    thoughts: "Thoughts",
-    projects: "Projects",
-    "projects.critbot": "A modern Discord bot with unique audio/music features",
-    "projects.critlang": "A programming language written in C#",
-    "projects.particle-simulation-title": "3D Particle Simulation",
-    "projects.particle-simulation":
-      "3D particle simulation written in Rust with Wgpu, Egui and Winit with native and web support",
-    "projects.macro-center":
-      "A cross-platform visual programming tool for creating keyboard and mouse macros",
-    "projects.mipster":
-      "A MIPS simulator written in Zig with a Web and CLI interface",
-    "projects.numera":
-      "A high-performance desktop application for professional photographers, optimizing post-event image processing workflows",
-    "projects.bsync":
-      "A peer-to-peer clipboard synchronization tool written in Rust with ambitions to have feature parity with KDE Connect",
-
-    contact: "Contact",
-  },
-  pt: {
-    hi: "Olá, eu sou o",
-    welcome: "Bem-vindo ao meu site pessoal!",
-    about:
-      "Sou um desenvolvedor de software e estudante de informática baseado em Portugal",
-    resume: "Currículo",
-    "resume-path": "/CV Lucas de Linhares pt.pdf",
-    "about-me": "Sobre Mim",
-    "about-me.passion":
-      "Sou apaixonado por construir soluções elegantes para problemas complexos",
-    interests: "Os meus interesses incluem:",
-    "interests.web_dev": "Desenvolvimento Web/App com frameworks modernos",
-    "interests.graphics": "Programação Gráfica",
-    "interests.backend": "Sistemas Backend e design de API",
-    "interests.oss": "Contribuições para Open Source",
-    "interests.lowlevel": "Programação de baixo nível e design de sistemas",
-    "journey.journey":
-      "Comecei a programar quando tinha 14 anos e desde então estou viciado.",
-    "journey.focus":
-      "Atualmente, estou focado em programação gráfica enquanto acabo o meu curso de Informática no Instituto Politécnico de Viana do Castelo",
-    thoughts: "Pensamentos",
-    projects: "Projetos",
-    "projects.critbot":
-      "Um bot para o Discord moderno, com funcionalidades de audio/música únicas",
-    "projects.critlang": "Uma linguagem de programação escrita em C#",
-    "projects.particle-simulation-title": "Simulação de partículas 3D",
-    "projects.particle-simulation":
-      "Simulação de partículas 3D escrita em Rust com Wgpu, Egui e Winit com suporte nativo e web",
-    "projects.macro-center":
-      "Uma ferramenta de programação visual multiplataforma para criar macros de teclado e rato",
-    "projects.mipster":
-      "Um simulador de MIPS escrito em Zig com uma interface Web e CLI",
-    "projects.numera":
-      "Uma aplicação desktop de alto desempenho para fotógrafos profissionais, otimizando fluxos de trabalho de processamento de imagem pós-evento",
-    "projects.bsync":
-      "Uma ferramenta de sincronização de clipboard peer-to-peer escrita em Rust com ambições de ter paridade de funcionalidades com o KDE Connect",
-    contact: "Contacto",
-  },
-} as const;
+    en: {
+        email: "Email", resize: "Resize", tile: "Side by side", done: "Done",
+        projects: "Projects", journey: "My journey", playground: "Playground",
+        intro: "Hi, I'm Lucas!",
+        bio: "I'm a software developer based in Portugal. I like working at different levels of the stack, from web applications to graphics, programming languages and embedded systems.",
+        studies: "I'm studying Network and Computer Systems Engineering at UNIPVC.",
+        cv: "View CV", live: "Live demo", video: "Watch demo", source: "Source",
+        more: "More projects", all: "All projects on GitHub",
+        back: "Back to top", site: "Site source",
+        launch: "Choose a project to open it in a window.",
+        open: "Open in new tab", close: "Close", maximize: "Maximize", restore: "Restore",
+    },
+    pt: {
+        email: "Email", resize: "Redimensionar", tile: "Lado a lado", done: "Fim",
+        projects: "Projetos", journey: "O meu percurso", playground: "Playground",
+        intro: "Olá, sou o Lucas!",
+        bio: "Sou programador e vivo em Portugal. Gosto de explorar várias áreas, desde aplicações web e computação gráfica até linguagens de programação e sistemas embebidos.",
+        studies: "Estudo Engenharia de Redes e Sistemas de Computadores na UNIPVC.",
+        cv: "Ver CV", live: "Experimentar", video: "Ver vídeo", source: "Código",
+        more: "Mais projetos", all: "Todos os projetos no GitHub",
+        back: "Voltar ao topo", site: "Código do site",
+        launch: "Escolhe um projeto para o abrir numa janela.",
+        open: "Abrir noutro separador", close: "Fechar", maximize: "Maximizar", restore: "Restaurar",
+    },
+    fr: {
+        email: "Courriel", resize: "Redimensionner", tile: "Côte à côte", done: "Fin",
+        projects: "Projets", journey: "Mon parcours", playground: "Démos",
+        intro: "Bonjour, je suis Lucas !",
+        bio: "Je suis développeur au Portugal. J’aime explorer différents domaines, des applications web à l’informatique graphique, en passant par les langages de programmation et les systèmes embarqués.",
+        studies: "J’étudie l’ingénierie des réseaux et des systèmes informatiques à l’UNIPVC.",
+        cv: "CV en anglais", live: "Essayer", video: "Voir la vidéo", source: "Code source",
+        more: "Autres projets", all: "Tous mes projets sur GitHub",
+        back: "Haut de page", site: "Code du site",
+        launch: "Choisissez un projet pour l’ouvrir dans une fenêtre.",
+        open: "Ouvrir dans un nouvel onglet", close: "Fermer", maximize: "Agrandir", restore: "Restaurer",
+    },
+};

@@ -1,9 +1,30 @@
 ---
-
+import { home, getLangFromUrl, languages } from "../i18n/utils";
+import { ui } from "../i18n/ui";
+import { SITE_TITLE } from "../consts";
+import Icon from "./Icon.astro";
+const lang = getLangFromUrl(Astro.url);
+const t = ui[lang];
+const { playground } = Astro.props;
 ---
-
-<header>
+<header id="top">
+    <a class="brand" href={home(lang)}>
+        {SITE_TITLE}
+    </a>
     <nav>
-        <a href={`${import.meta.env.BASE_URL}/`}> 🏠 </a>
+        <a href={home(lang) + "#projects"}>{t.projects}</a>
+        <a href={home(lang) + "#journey"}>{t.journey}</a>
+        <a href={home(lang) + "playground/"} aria-current={playground ? "page" : undefined}><Icon name="game" />{t.playground}</a>
     </nav>
+    <div class="languages">
+        {languages.map(l => (
+            <a lang={l === "pt" ? "pt-PT" : l} hreflang={l === "pt" ? "pt-PT" : l} aria-current={lang === l ? "page" : undefined}
+                href={home(l) + (playground ? "playground/" : "")}>{l.toUpperCase()}</a>
+        ))}
+    </div>
 </header>
+<script>
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".languages a")) {
+        link.addEventListener("click", () => { link.hash = location.hash; });
+    }
+</script>

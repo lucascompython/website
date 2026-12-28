@@ -1,6 +1,10 @@
 ---
 import "../styles/global.css";
-import { SITE_TITLE } from "../consts";
+
+const fonts = [
+    { weight: 400, file: "BerkeleyMono-Regular.woff2" },
+    { weight: 700, file: "BerkeleyMono-Bold.woff2" },
+].map(({ weight, file }) => ({ weight, url: `${import.meta.env.BASE_URL}/fonts/${file}` }));
 
 interface Props {
     title: string;
@@ -8,7 +12,7 @@ interface Props {
     image?: string;
 }
 
-const canonicalURL = new URL(`${import.meta.env.BASE_URL}${Astro.url.pathname}`, Astro.site);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = `${import.meta.env.BASE_URL}/homepage.png` } = Astro.props;
 const imageURL = new URL(image, Astro.site);
@@ -16,32 +20,23 @@ const imageURL = new URL(image, Astro.site);
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
+<meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
 <link rel="sitemap" href={`${import.meta.env.BASE_URL}/sitemap-index.xml`} />
-<link
-    rel="alternate"
-    type="application/rss+xml"
-    title={SITE_TITLE}
-    href={new URL("rss.xml", Astro.site)}
-/>
 <meta name="generator" content={Astro.generator} />
 
-<!-- Font preloads -->
-<link
-    rel="preload"
-    href={`${import.meta.env.BASE_URL}/fonts/BerkeleyMono-Regular.woff2`}
-    as="font"
-    type="font/woff2"
-    crossorigin
-/>
-<link
-    rel="preload"
-    href={`${import.meta.env.BASE_URL}/fonts/BerkeleyMono-Regular.woff2`}
-    as="font"
-    type="font/woff2"
-    crossorigin
-/>
+{fonts.map(({ url }) => (
+    <link rel="preload" href={url} as="font" type="font/woff2" crossorigin />
+))}
+<style is:inline set:html={fonts.map(({ weight, url }) => `
+    @font-face {
+        font-family: "Berkeley Mono";
+        font-weight: ${weight};
+        src: url("${url}") format("woff2");
+        font-display: swap;
+    }
+`).join("")} />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
@@ -53,14 +48,14 @@ const imageURL = new URL(image, Astro.site);
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={imageURL} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={imageURL} />

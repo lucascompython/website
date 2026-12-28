@@ -1,151 +1,85 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import FormattedDate from "../components/FormattedDate.astro";
-import LanguagePicker from "../components/LanguagePicker.astro";
-import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import Icon from "../components/Icon.astro";
+import { getLangFromUrl, home, base } from "../i18n/utils";
+import { ui } from "../i18n/ui";
+import { journey } from "../i18n/journey";
+import { github, email, linkedin } from "../consts";
+import { projects, otherProjects, projectTitle } from "../projects";
 
-const posts = (await getCollection("blog")).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+export { getStaticPaths } from "../i18n/utils";
 
-export function getStaticPaths() {
-    return [{ params: { lang: "/" } }, { params: { lang: "/pt" } }];
-}
-
-const t = useTranslations(getLangFromUrl(Astro.url));
+const lang = getLangFromUrl(Astro.url);
+const t = ui[lang];
+const playground = home(lang) + "playground/";
 ---
-
 <BaseLayout>
-    <div id="title">
-        <h1>👋 {t("hi")} Lucas!</h1>
-        <LanguagePicker />
-    </div>
-    <hr />
-    <p>{t("welcome")}</p>
-    <p>
-        {t("about")}
-    </p>
-    <a id="resume" href={`${import.meta.env.BASE_URL}/${t("resume-path").slice(1)}`}>📄 {t("resume")}</a>
-
-    <h2>👨‍💻 {t("about-me")}</h2>
-    <p>
-        {t("about-me.passion")}
-        <br />
-        {t("interests")}
-    </p>
-    <ul>
-        <li>{t("interests.web_dev")}</li>
-        <li>{t("interests.graphics")}</li>
-        <li>{t("interests.backend")}</li>
-        <li>{t("interests.oss")}</li>
-        <li>{t("interests.lowlevel")}</li>
-    </ul>
-
-    <p>
-        {t("journey.journey")}
-        <br />
-        {t("journey.focus")}
-    </p>
-    <h2>
-        <a href={`${import.meta.env.BASE_URL}/blog/`}>
-            📝 {t("thoughts")}
+    <section class="intro">
+        <h1>{t.intro}</h1>
+        <a class="mac" href="https://nightspore.itch.io/four-retro-computer-sprites" title="Macintosh · Nightspore">
+            <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcset={base + "/macintosh.png"} />
+                <img src={base + "/macintosh.gif"} width="192" height="192" alt="Macintosh · Nightspore" />
+            </picture>
         </a>
-    </h2>
-    <ul>
-        {
-            posts.map((post) => (
-                <li>
-                    <a href={`${import.meta.env.BASE_URL}/blog/${post.id}/`}>
-                        <FormattedDate date={post.data.pubDate} /> -
-                        <b>{post.data.title}</b>
-                    </a>
-                </li>
-            ))
-        }
-    </ul>
-
-    <h2>
-        <a
-            href="https://github.com/lucascompython"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            🛠️ {t("projects")}
-        </a>
-    </h2>
-    <ul>
-        <li>
-            <a href="https://github.com/lucascompython/critbot">
-                <strong>CritBot</strong> - {t("projects.critbot")}
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython/particle-simulation-3d">
-                <strong>{t("projects.particle-simulation-title")}</strong> - {
-                    t("projects.particle-simulation")
-                }
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython/macro-center">
-                <strong>Macro Center</strong> - {t("projects.macro-center")}
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython/critlang">
-                <strong>CritLang</strong> - {t("projects.critlang")}
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython/mipster">
-                <strong>Mipster</strong> - {t("projects.mipster")}
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython/numera">
-                <strong>Numera</strong> - {t("projects.numera")}
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython/bsync">
-                <strong>bsync</strong> - {t("projects.bsync")}
-            </a>
-        </li>
-    </ul>
-
-    <h2>💬 {t("contact")}</h2>
-    <ul>
-        <li>
-            <a href="mailto:lucasdelinhares@gmail.com">
-                <strong>Email</strong> - lucasdelinhares@gmail.com
-            </a>
-        </li>
-        <li>
-            <a href="https://github.com/lucascompython">
-                <strong>GitHub</strong> - lucascompython
-            </a>
-        </li>
-        <li>
-            <a href="https://www.linkedin.com/in/lucas-de-linhares-269637214/">
-                <strong>Linkedin</strong> - /in/lucas-de-linhares
-            </a>
-        </li>
-    </ul>
+        <div>
+            <p>{t.bio}</p>
+            <p>{t.studies}</p>
+        </div>
+        <div class="links">
+            <a class="button" href={base + "/CV Lucas de Linhares " + (lang === "pt" ? "pt" : "en") + ".pdf"}><Icon name="cv" />{t.cv}</a>
+            <a href={github}><Icon name="github" />GitHub</a>
+            <a href={linkedin}><Icon name="linkedin" />LinkedIn</a>
+            <a href={"mailto:" + email}><Icon name="email" />{t.email}</a>
+        </div>
+    </section>
+    <section id="projects">
+        <h2>
+            <svg width="29" height="25" viewBox="0 0 18 15" fill="var(--highlight)" aria-hidden="true" shape-rendering="crispEdges">
+                <path stroke="currentColor" d="M.5 14.5v-14h7l2 2h7v12z"/>
+                <path fill="var(--paper)" stroke="currentColor" d="M2.5 5.5v-2h12v2z"/>
+                <path stroke="currentColor" d="M.5 14.5l2-9h15l-2 9z"/>
+            </svg>
+            {t.projects}
+        </h2>
+        {projects.map(project => (
+            <article>
+                <a class="preview" href={"kind" in project ? playground + "#" + project.id : github + "/" + project.repo}
+                    aria-label={projectTitle(project.title, lang) + " · " + ("kind" in project ? t.playground : t.source)}>
+                    {project.id === "critlang"
+                        ? <pre><b>while</b> n &lt; 10 &#123;{"\n  "}WriteLine(n);{"\n  "}n = n + 1;{"\n"}&#125; <b>else</b> &#123;{"\n  "}WriteLine(<i>"{t.done}"</i>);{"\n"}&#125;</pre>
+                        : <img alt="" src={base + "/projects/" + project.id + ".webp"} width="480" height="280" loading={project.id === "2d" ? "eager" : "lazy"} />}
+                </a>
+                <div>
+                    <h3>{projectTitle(project.title, lang)}</h3>
+                    <div class="tech">{project.tech}</div>
+                    <p>{project[lang]}</p>
+                    <div class="actions">
+                        {"kind" in project && <a class="demo" href={project.url} target="_blank" rel="noopener"><Icon name="play" />{t[project.kind]}</a>}
+                        <a href={github + "/" + project.repo}><Icon name="github" />{t.source}</a>
+                        {"kind" in project && <a href={playground + "#" + project.id}><Icon name="game" />{t.playground}</a>}
+                    </div>
+                </div>
+            </article>
+        ))}
+        <details>
+            <summary>{t.more}</summary>
+            {otherProjects.map(p => <p><a href={github + "/" + p.repo}>{p.title} <Icon name="arrow" /></a> — {p[lang]}</p>)}
+            <a href={github + "?tab=repositories"}>{t.all} <Icon name="arrow" /></a>
+        </details>
+    </section>
+    <section id="journey">
+        <h2>
+            <svg width="27" height="27" viewBox="0 0 18 18" fill="var(--highlight)" stroke="currentColor" aria-hidden="true" shape-rendering="crispEdges">
+                <path d="M.5 17v-15h14l-2 4 2 4H1"/>
+            </svg>
+            {t.journey}
+        </h2>
+        {journey.map(entry => (
+            <div class="event">
+                <strong>{entry.date}</strong>
+                <div><h3>{entry[lang][0]}</h3>{entry[lang].slice(1).map(text => <p>{text}</p>)}</div>
+            </div>
+        ))}
+    </section>
 </BaseLayout>
-
-<style>
-    a#resume {
-        display: block;
-        text-align: center;
-        padding: 0.25rem 0.5rem;
-        border: 0.25rem solid;
-    }
-    a#resume:hover {
-        border-color: var(--color);
-    }
-    div#title {
-        display: flex;
-        justify-content: space-between;
-    }
-</style>
