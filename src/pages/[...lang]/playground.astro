@@ -10,10 +10,17 @@ export { getStaticPaths } from "../../i18n/utils";
 
 const lang = getLangFromUrl(Astro.url);
 const t = ui[lang];
+const playgroundDemos = [
+    ...demos,
+    {
+        id: "pretty-shader-toy", title: "Pretty Shader Toy", repo: "pretty-shader",
+        kind: "live", url: base + "/projects/pretty-shader-toy/index.html",
+    },
+];
 ---
 <BaseLayout playground>
     <div class="launchers" role="group" aria-label={t.launch}>
-        {demos.map(d => (
+        {playgroundDemos.map(d => (
             <a href={"#" + d.id} data-id={d.id}>
                 <img src={base + "/projects/" + d.id + ".webp"} alt="" width="44" height="32" />
                 {projectTitle(d.title, lang)}
@@ -22,7 +29,7 @@ const t = ui[lang];
         <button class="tile" hidden>{t.tile}</button>
     </div>
     <div class="desktop">
-        {demos.map(d => (
+        {playgroundDemos.map(d => (
             <section hidden data-window={d.id} aria-label={projectTitle(d.title, lang)}>
                 <div class="bar">
                     <strong>{projectTitle(d.title, lang)}</strong>
