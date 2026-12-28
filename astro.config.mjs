@@ -8,7 +8,17 @@ import playformCompress from "@playform/compress";
 export default defineConfig({
   site: "https://lucascompython.github.io",
   base: "/website",
-  integrations: [sitemap(), playformCompress()],
+  integrations: [
+    sitemap(),
+    playformCompress({
+      HTML: {
+        "html-minifier-terser": {
+          removeAttributeQuotes: false,
+          sortAttributes: false,
+        },
+      },
+    }),
+  ],
   i18n: {
     locales: ["en", "pt", "fr"],
     defaultLocale: "en",
